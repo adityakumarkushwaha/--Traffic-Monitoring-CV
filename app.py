@@ -617,17 +617,37 @@ else:
     active_tracks = 0
 
 st.markdown("")
-k1, k2, k3, k4, k5 = st.columns(5)
+# ----------------------------- KPI cards -----------------------------
+
+k1, k2, k3, k4 = st.columns(4)
+
 with k1:
-    st.metric("DETECTION OBSERVATIONS", f"{total_observations:,}", "Across processed frames")
+    st.metric(
+        "DETECTION OBSERVATIONS",
+        f"{total_observations:,}",
+        "Across processed frames"
+    )
+
 with k2:
-    st.metric("UNIQUE TRACKED VEHICLES", f"{active_tracks:,}", "ByteTrack IDs")
+    st.metric(
+        "UNIQUE TRACKED VEHICLES",
+        f"{active_tracks:,}",
+        "ByteTrack IDs"
+    )
+
 with k3:
-    st.metric("AVERAGE SPEED", avg_speed, "Camera calibration required")
+    st.metric(
+        "TRAFFIC DENSITY",
+        density,
+        "Provisional frame-count level"
+    )
+
 with k4:
-    st.metric("TRAFFIC DENSITY", density, "Provisional frame-count level")
-with k5:
-    st.metric("AI CONFIDENCE", confidence_text, "Mean detection confidence")
+    st.metric(
+        "AI CONFIDENCE",
+        confidence_text,
+        "Mean detection confidence"
+    )
 
 # ----------------------------- Main video + logs -----------------------------
 st.markdown("")
