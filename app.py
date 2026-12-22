@@ -6,10 +6,12 @@ from datetime import datetime
 from pathlib import Path
 
 import cv2
+import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit_image_coordinates import streamlit_image_coordinates
 from ultralytics import YOLO
 
 # ============================================================
@@ -27,8 +29,7 @@ UPLOAD_DIR = BASE_DIR / "uploads"
 OUTPUT_DIR.mkdir(exist_ok=True)
 UPLOAD_DIR.mkdir(exist_ok=True)
 
-# Leave as None until the camera is calibrated using a known road distance.
-PIXELS_PER_METER = None
+# Speed estimation uses a four-point perspective transform saved in Streamlit session state.
 
 st.set_page_config(
     page_title="Traffic Vision AI | Monitoring",
@@ -354,7 +355,7 @@ def make_browser_compatible(source_path):
 
 
 
-def process_uploaded_video(input_path, output_path, confidence, progress, status, live_preview):
+def process_uploaded_video(input_path, output_path, confidence, progress, status, live_preview, homography):
     model = load_model(MODEL_PATH)
     cap = cv2.VideoCapture(str(input_path))
     if not cap.isOpened():
@@ -419,20 +420,31 @@ def process_uploaded_video(input_path, output_path, confidence, progress, status
                         track_id = int(track_id)
                         unique_ids.add(track_id)
                         x1, y1, x2, y2 = box
-                        center = ((x1 + x2) / 2, (y1 + y2) / 2)
-                        old_center = previous_centers.get(track_id)
 
-                        if PIXELS_PER_METER and old_center is not None:
-                            dx = center[0] - old_center[0]
-                            dy = center[1] - old_center[1]
-                            distance_m = ((dx * dx + dy * dy) ** 0.5) / PIXELS_PER_METER
+                        # Project the vehicle's bottom-center (road contact point)
+                        # from image pixels onto the calibrated ground plane in meters.
+                        image_point = np.array(
+                            [[[(x1 + x2) / 2.0, y2]]], dtype=np.float32
+                        )
+                        road_point = cv2.perspectiveTransform(
+                            image_point, homography
+                        )[0][0]
+                        center_m = (float(road_point[0]), float(road_point[1]))
+                        old_center_m = previous_centers.get(track_id)
+
+                        if old_center_m is not None:
+                            dx_m = center_m[0] - old_center_m[0]
+                            dy_m = center_m[1] - old_center_m[1]
+                            distance_m = (dx_m * dx_m + dy_m * dy_m) ** 0.5
                             speed_value = distance_m * fps * 3.6
-                            if 0 <= speed_value <= 220:
+
+                            # Reject implausible jumps caused by temporary tracking noise.
+                            if 0.5 <= speed_value <= 220:
                                 speed_samples.append(speed_value)
                             else:
                                 speed_value = None
 
-                        previous_centers[track_id] = center
+                        previous_centers[track_id] = center_m
                         log_rows.append({
                             "Time": f"{frame_no / fps:.1f}s",
                             "ID": f"#{track_id}",
@@ -495,6 +507,10 @@ def process_uploaded_video(input_path, output_path, confidence, progress, status
 
 # ----------------------------- Session state -----------------------------
 for key, default in {
+    "homography": None,
+    "calibration_dimensions": None,
+    "calibration_points": [],
+    "calibration_widget_version": 0,
     "analytics": None,
     "output_path": None,
     "output_playback_path": None,
@@ -514,6 +530,11 @@ with st.sidebar:
         key="traffic_video_uploader"
     )
     if uploaded is not None:
+        if uploaded.name != st.session_state.uploaded_video_name:
+            st.session_state.homography = None
+            st.session_state.calibration_dimensions = None
+            st.session_state.calibration_points = []
+            st.session_state.calibration_widget_version += 1
         st.session_state.uploaded_video_bytes = uploaded.getvalue()
         st.session_state.uploaded_video_name = uploaded.name
     if st.session_state.uploaded_video_name:
@@ -528,7 +549,7 @@ with st.sidebar:
     else:
         st.error(f"Model not found: {MODEL_PATH}")
     st.caption("Tracker: ByteTrack")
-    st.caption("Speed: requires camera calibration")
+    st.caption("Speed: four-point road calibration")
     if st.button("Clear results", use_container_width=True):
         st.session_state.analytics = None
         st.session_state.output_path = None
@@ -549,6 +570,134 @@ with header_right:
         f'● SYSTEM READY<br>{datetime.now().strftime("%d %b %Y • %H:%M:%S")}</div>',
         unsafe_allow_html=True
     )
+
+# ----------------------------- Camera calibration -----------------------------
+with st.expander("📐 Camera calibration — four-point perspective mapping", expanded=False):
+    st.markdown(
+        "Click four points on a **rectangular road area** in this order: "
+        "**top-left → top-right → bottom-right → bottom-left**. "
+        "Use the same road patch whose real width and length you know."
+    )
+
+    if st.session_state.uploaded_video_bytes is None:
+        st.info("Upload a traffic video in the sidebar to select calibration points.")
+    else:
+        video_suffix = Path(
+            st.session_state.uploaded_video_name or "calibration.mp4"
+        ).suffix.lower()
+        if video_suffix not in {".mp4", ".avi", ".mov", ".mkv"}:
+            video_suffix = ".mp4"
+
+        calibration_video_path = UPLOAD_DIR / f"calibration_reference{video_suffix}"
+        calibration_video_path.write_bytes(st.session_state.uploaded_video_bytes)
+
+        calibration_capture = cv2.VideoCapture(str(calibration_video_path))
+        ok, calibration_frame = calibration_capture.read()
+        calibration_capture.release()
+
+        if not ok or calibration_frame is None:
+            st.error("Could not read the first frame from this video.")
+        else:
+            frame_h, frame_w = calibration_frame.shape[:2]
+            rgb_frame = cv2.cvtColor(calibration_frame, cv2.COLOR_BGR2RGB)
+
+            # Keep the selectable image at a practical display size. The returned
+            # click coordinates are scaled back to the original video resolution.
+            display_width = min(frame_w, 900)
+            display_height = int(frame_h * display_width / frame_w)
+            display_frame = cv2.resize(
+                rgb_frame, (display_width, display_height),
+                interpolation=cv2.INTER_AREA
+            )
+
+            st.caption(
+                f"Original video resolution: {frame_w} × {frame_h} pixels. "
+                "Click the four corners of a known rectangular road patch."
+            )
+            click_data = streamlit_image_coordinates(
+                display_frame,
+                key=f"road_point_picker_{st.session_state.calibration_widget_version}"
+            )
+
+            if click_data is not None and len(st.session_state.calibration_points) < 4:
+                shown_w = click_data.get("width", display_width) or display_width
+                shown_h = click_data.get("height", display_height) or display_height
+                point_x = int(round(click_data["x"] * frame_w / shown_w))
+                point_y = int(round(click_data["y"] * frame_h / shown_h))
+                point = (point_x, point_y)
+
+                if point not in st.session_state.calibration_points:
+                    st.session_state.calibration_points.append(point)
+
+            point_names = ["Top-left", "Top-right", "Bottom-right", "Bottom-left"]
+            if st.session_state.calibration_points:
+                st.markdown("**Selected road points (original video pixels):**")
+                for idx, point in enumerate(st.session_state.calibration_points):
+                    st.write(f"{idx + 1}. {point_names[idx]}: X={point[0]}, Y={point[1]}")
+
+            col_reset, col_status = st.columns([1, 2])
+            with col_reset:
+                if st.button("Reset selected points", key="reset_road_points"):
+                    st.session_state.calibration_points = []
+                    st.session_state.homography = None
+                    st.session_state.calibration_dimensions = None
+                    st.session_state.calibration_widget_version += 1
+                    st.rerun()
+
+            road_col1, road_col2 = st.columns(2)
+            with road_col1:
+                known_width_m = st.number_input(
+                    "Real road width (meters)", min_value=0.1,
+                    value=7.0, step=0.5, key="known_road_width_m"
+                )
+            with road_col2:
+                known_length_m = st.number_input(
+                    "Real road length (meters)", min_value=0.1,
+                    value=20.0, step=0.5, key="known_road_length_m"
+                )
+
+            if len(st.session_state.calibration_points) == 4:
+                if st.button("Save camera calibration", type="primary", key="save_road_calibration"):
+                    image_points = np.array(
+                        st.session_state.calibration_points, dtype=np.float32
+                    )
+                    if (
+                        np.any(image_points[:, 0] < 0)
+                        or np.any(image_points[:, 0] >= frame_w)
+                        or np.any(image_points[:, 1] < 0)
+                        or np.any(image_points[:, 1] >= frame_h)
+                    ):
+                        st.error("One or more selected points are outside the video frame.")
+                    else:
+                        road_points = np.array(
+                            [
+                                [0.0, 0.0],
+                                [known_width_m, 0.0],
+                                [known_width_m, known_length_m],
+                                [0.0, known_length_m],
+                            ],
+                            dtype=np.float32
+                        )
+                        matrix = cv2.getPerspectiveTransform(image_points, road_points)
+                        if not np.isfinite(matrix).all():
+                            st.error("Calibration failed. Select four valid road corners.")
+                        else:
+                            st.session_state.homography = matrix
+                            st.session_state.calibration_dimensions = (
+                                float(known_width_m), float(known_length_m)
+                            )
+                            st.success(
+                                "Calibration saved. Run video analysis again to calculate speed."
+                            )
+
+            if st.session_state.homography is not None:
+                saved_width, saved_length = st.session_state.calibration_dimensions
+                st.success(
+                    f"Calibration active: {saved_width:g} m × {saved_length:g} m. "
+                    "Speed estimates will use the calibrated road plane."
+                )
+            else:
+                st.warning("Speed will remain N/A until four points are selected and calibration is saved.")
 
 # ----------------------------- Controls -----------------------------
 run_col, info_col = st.columns([1, 3])
@@ -578,8 +727,15 @@ if start_clicked:
         status = st.empty()
         try:
             with st.spinner("YOLO is detecting vehicles and ByteTrack is tracking them..."):
+                if st.session_state.homography is None:
+                    raise RuntimeError(
+                        "Camera calibration is missing. Open Camera calibration, "
+                        "select four road corners, save calibration, then start analysis."
+                    )
+
                 results = process_uploaded_video(
-                    input_path, raw_output_path, confidence, progress, status, live_preview
+                    input_path, raw_output_path, confidence, progress, status,
+                    live_preview, st.session_state.homography
                 )
             playback_path = make_browser_compatible(raw_output_path)
             st.session_state.analytics = results
@@ -623,7 +779,7 @@ with k1:
 with k2:
     st.metric("UNIQUE TRACKED VEHICLES", f"{active_tracks:,}", "ByteTrack IDs")
 with k3:
-    st.metric("AVERAGE SPEED", avg_speed, "Camera calibration required")
+    st.metric("AVERAGE SPEED", avg_speed, "Four-point calibration enabled" if st.session_state.homography is not None else "Camera calibration required")
 with k4:
     st.metric("TRAFFIC DENSITY", density, "Provisional frame-count level")
 with k5:
@@ -738,7 +894,7 @@ with speed_col:
         chart_layout(fig, 190)
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
     else:
-        st.caption("Speed remains N/A until PIXELS_PER_METER is calibrated for this camera.")
+        st.caption("Speed remains N/A until four road corners and their real-world dimensions are calibrated.")
     st.markdown('</div>', unsafe_allow_html=True)
 
 with lane_col:
@@ -776,5 +932,5 @@ if has_results:
         "Detection observations count per-frame detections, not distinct vehicles. "
         "Unique tracked vehicles are based on ByteTrack IDs. Traffic density uses "
         "provisional frame-count thresholds. Speed and lane occupancy require "
-        "camera calibration and lane-region configuration respectively."
+        "four-point camera calibration and lane-region configuration respectively."
     )
