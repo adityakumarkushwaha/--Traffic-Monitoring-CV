@@ -68,23 +68,75 @@ html, body, [class*="css"] {
     background: #FFFFFF;
 }
 
+/* ========== SIDEBAR VISIBILITY FIX ========== */
+
 section[data-testid="stSidebar"] {
-    background: #606F49 !important;
-    border-right: 1px solid #4E5B3C;
+    background-color: #606F49 !important;
 }
 
-section[data-testid="stSidebar"] * {
+/* Sidebar headings and labels */
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] span,
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
     color: #FFFFFF !important;
 }
 
+/* Upload box */
 section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 8px;
+    background: #FFFFFF !important;
+    border-radius: 12px;
+    padding: 10px;
 }
 
 section[data-testid="stSidebar"] [data-testid="stFileUploader"] * {
     color: #263322 !important;
+}
+
+/* Success and information messages */
+section[data-testid="stSidebar"] [data-testid="stAlert"] {
+    background: #F7F8F5 !important;
+    border: 1px solid #E1E5DC !important;
+    border-radius: 10px;
+}
+
+section[data-testid="stSidebar"] [data-testid="stAlert"] * {
+    color: #263322 !important;
+}
+
+/* Sidebar buttons */
+section[data-testid="stSidebar"] .stButton button {
+    background: #FFFFFF !important;
+    color: #263322 !important;
+    border: 1px solid #E1E5DC !important;
+    font-weight: 700;
+}
+
+/* Detection confidence slider */
+section[data-testid="stSidebar"] [data-testid="stSlider"] {
+    color: #FFFFFF !important;
+}
+
+/* Sidebar divider */
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(255,255,255,0.4) !important;
+}
+
+/* Sidebar captions */
+section[data-testid="stSidebar"] .stCaption {
+    color: #FFFFFF !important;
+}
+
+/* Sidebar input text */
+section[data-testid="stSidebar"] input {
+    color: #263322 !important;
+}
+
+/* Sidebar selectbox */
+section[data-testid="stSidebar"] [data-baseweb="select"] {
+    background: #FFFFFF !important;
 }
 
 /* Dashboard metric cards */
