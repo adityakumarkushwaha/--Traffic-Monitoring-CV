@@ -153,24 +153,53 @@ def chart_layout(fig, height=220):
 
 
 def make_browser_compatible(source_path):
-    """Try to create H.264 MP4 for browser playback; retain original if ffmpeg is absent."""
+    """Convert processed video into browser-compatible H.264 MP4."""
+
+    import imageio_ffmpeg
+
     source_path = Path(source_path)
-    ffmpeg = shutil.which("ffmpeg")
-    if not ffmpeg:
-        return source_path
-    compatible_path = source_path.with_name(source_path.stem + "_h264.mp4")
+
+    compatible_path = source_path.with_name(
+        source_path.stem + "_h264.mp4"
+    )
+
+    ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
+
     command = [
-        ffmpeg, "-y", "-i", str(source_path), "-an",
-        "-vcodec", "libx264", "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart", str(compatible_path),
+        ffmpeg,
+        "-y",
+        "-i", str(source_path),
+        "-an",
+        "-c:v", "libx264",
+        "-preset", "veryfast",
+        "-crf", "23",
+        "-pix_fmt", "yuv420p",
+        "-movflags", "+faststart",
+        str(compatible_path)
     ]
+
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=600)
-        if result.returncode == 0 and compatible_path.exists() and compatible_path.stat().st_size > 0:
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=600
+        )
+
+        if (
+            result.returncode == 0
+            and compatible_path.exists()
+            and compatible_path.stat().st_size > 1000
+        ):
             return compatible_path
-    except (subprocess.SubprocessError, OSError):
-        pass
-    return source_path
+
+        raise RuntimeError(result.stderr[-2000:])
+
+    except Exception as exc:
+        raise RuntimeError(
+            f"Video conversion failed: {exc}"
+        )
+
 
 
 def process_uploaded_video(input_path, output_path, confidence, progress, status, live_preview):
