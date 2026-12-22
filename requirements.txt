@@ -4,3 +4,4 @@ opencv-python-headless
 numpy
 pandas
 plotly
+lap==0.5.13
