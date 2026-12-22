@@ -38,6 +38,10 @@ st.set_page_config(
 )
 
 # ----------------------------- Styling -----------------------------
+
+st.markdown("""
+<style>
+
 :root {
     --bg: #FFFFFF;
     --surface: #FFFFFF;
@@ -174,6 +178,8 @@ hr {
     border-color: #E1E5DC;
 }
 
+</style>
+""", unsafe_allow_html=True)
 # ----------------------------- Model and helpers -----------------------------
 @st.cache_resource
 def load_model(model_path):
