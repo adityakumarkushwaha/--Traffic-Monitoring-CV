@@ -139,6 +139,24 @@ section[data-testid="stSidebar"] [data-baseweb="select"] {
     background: #FFFFFF !important;
 }
 
+/* FIX SIDEBAR CLEAR RESULTS BUTTON */
+
+section[data-testid="stSidebar"] div.stButton > button {
+    background-color: #FFFFFF !important;
+    color: #263322 !important;
+    border: 1px solid #E1E5DC !important;
+}
+
+section[data-testid="stSidebar"] div.stButton > button p,
+section[data-testid="stSidebar"] div.stButton > button span {
+    color: #263322 !important;
+}
+
+section[data-testid="stSidebar"] div.stButton > button:hover {
+    background-color: #F0F3EB !important;
+    color: #263322 !important;
+}
+
 /* Dashboard metric cards */
 div[data-testid="stMetric"] {
     background: #F7F8F5;
