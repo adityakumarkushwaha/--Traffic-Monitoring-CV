@@ -5,3 +5,4 @@ numpy
 pandas
 plotly
 lap==0.5.13
+imageio-ffmpeg
