@@ -485,7 +485,10 @@ with video_col:
     st.markdown('<div class="panel"><div class="panel-title">▣ Processed traffic video</div>', unsafe_allow_html=True)
     playback_path = st.session_state.output_playback_path
     if playback_path and Path(playback_path).exists():
-        st.video(playback_path)
+        with open(playback_path, "rb") as video_file:
+            video_bytes = video_file.read()
+
+        st.video(video_bytes, format="video/mp4")
         st.caption(
             f"Frames processed: {analytics['frames']:,} • "
             f"Vehicles in final frame: {analytics['latest_count']} • "
