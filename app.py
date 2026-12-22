@@ -38,79 +38,141 @@ st.set_page_config(
 )
 
 # ----------------------------- Styling -----------------------------
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 :root {
-    --bg:#0b1220; --surface:#111c2d; --surface2:#172438;
-    --border:#26374d; --text:#e8eef7; --muted:#91a2b8;
-    --blue:#4b9bea; --green:#35c995; --orange:#f3ad55; --red:#ed6875;
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface2: #F7F8F5;
+    --border: #E1E5DC;
+    --text: #263322;
+    --muted: #687466;
 }
-html, body, [class*="css"] {font-family:Inter,sans-serif;}
-.stApp {background:var(--bg);color:var(--text);}
-[data-testid="stHeader"] {background:rgba(11,18,32,.96);}
+
+html, body, [class*="css"] {
+    font-family: Inter, sans-serif;
+}
+
+.stApp {
+    background: #FFFFFF;
+    color: #263322;
+}
+
+[data-testid="stHeader"] {
+    background: #FFFFFF;
+}
+
 .block-container {
-    width:100%;max-width:1800px;padding:1rem clamp(.75rem,2vw,1.5rem) 2rem;
-    margin:0 auto;box-sizing:border-box;overflow-x:hidden;
+    background: #FFFFFF;
 }
-.stApp,[data-testid="stAppViewContainer"],[data-testid="stMain"] {
-    width:100%;max-width:100%;overflow-x:hidden;box-sizing:border-box;
+
+section[data-testid="stSidebar"] {
+    background: #606F49 !important;
+    border-right: 1px solid #4E5B3C;
 }
-#MainMenu,footer {visibility:hidden;}
-section[data-testid="stSidebar"] {background:#0e1929;border-right:1px solid var(--border);}
-section[data-testid="stSidebar"] * {color:var(--text);}
-[data-testid="stHorizontalBlock"] {gap:.75rem;}
-[data-testid="column"] {min-width:0!important;box-sizing:border-box;}
+
+section[data-testid="stSidebar"] * {
+    color: #FFFFFF !important;
+}
+
+section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 8px;
+}
+
+section[data-testid="stSidebar"] [data-testid="stFileUploader"] * {
+    color: #263322 !important;
+}
+
+/* Dashboard metric cards */
 div[data-testid="stMetric"] {
-    background:linear-gradient(145deg,#17263a,#111d2e);
-    border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+    background: #F7F8F5;
+    border: 1px solid #E1E5DC;
+    border-radius: 12px;
+    padding: 14px 16px;
 }
-div[data-testid="stMetricLabel"] {color:var(--muted);font-size:11px;text-transform:uppercase;}
-div[data-testid="stMetricValue"] {color:var(--text);font-weight:800;}
+
+div[data-testid="stMetricLabel"] {
+    color: #687466;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #263322;
+    font-weight: 800;
+}
+
+/* Dashboard panels */
 .panel {
-    background:var(--surface);border:1px solid var(--border);
-    border-radius:13px;padding:15px 16px;margin-bottom:14px;
+    background: #FFFFFF;
+    border: 1px solid #E1E5DC;
+    border-radius: 13px;
+    padding: 15px 16px;
+    margin-bottom: 14px;
 }
+
 .panel-title {
-    color:#eaf1fa;font-size:13px;font-weight:800;
-    letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px;
+    color: #263322;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
 }
-.subtle {color:var(--muted);font-size:12px;}
+
+.subtle {
+    color: #687466;
+    font-size: 12px;
+}
+
+/* Video placeholder */
 .video-placeholder {
-    min-height:350px;border:1px dashed #40536d;border-radius:10px;
-    background:linear-gradient(145deg,#17283b,#0e1a2a);
-    display:flex;align-items:center;justify-content:center;
-    text-align:center;color:#9fb0c5;padding:24px;
+    min-height: 350px;
+    border: 1px dashed #AAB59E;
+    border-radius: 10px;
+    background: #F7F8F5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #687466;
+    padding: 24px;
 }
-.status-pill {
-    display:inline-block;padding:5px 10px;border-radius:30px;
-    background:#12372f;color:#57d9a6;font-size:11px;font-weight:700;
-    border:1px solid #205b4b;
+
+/* Buttons */
+.stButton button,
+.stDownloadButton button {
+    border-radius: 8px;
+    font-weight: 700;
+    min-height: 40px;
 }
-.stButton button,.stDownloadButton button {border-radius:8px;font-weight:700;min-height:40px;}
-[data-testid="stDataFrame"] {border:1px solid var(--border);border-radius:9px;overflow:hidden;}
-hr {border-color:var(--border);}
-@media(max-width:900px) {
-    .block-container {padding:.75rem .65rem 1.5rem!important;}
-    [data-testid="stHorizontalBlock"] {
-        display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;
-        width:100%!important;gap:.65rem!important;
-    }
-    [data-testid="column"] {
-        width:100%!important;min-width:100%!important;max-width:100%!important;
-        flex:1 1 100%!important;margin-left:0!important;
-    }
-    .video-placeholder {min-height:240px;}
-    .panel {padding:12px;}
-    div[data-testid="stMetric"] {padding:10px;}
-    h1 {font-size:1.55rem!important;line-height:1.2!important;}
+
+.stButton button[kind="primary"] {
+    background: #606F49;
+    color: #FFFFFF;
+    border: none;
 }
-@media(min-width:901px) {
-    [data-testid="stHorizontalBlock"] {flex-wrap:nowrap!important;width:100%!important;}
-    [data-testid="column"] {min-width:0!important;}
+
+.stButton button[kind="primary"]:hover {
+    background: #4E5B3C;
+    color: #FFFFFF;
 }
-</style>
-""", unsafe_allow_html=True)
+
+/* Tables */
+[data-testid="stDataFrame"] {
+    border: 1px solid #E1E5DC;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+/* Text */
+h1, h2, h3, p, label {
+    color: #263322;
+}
+
+hr {
+    border-color: #E1E5DC;
+}
 
 # ----------------------------- Model and helpers -----------------------------
 @st.cache_resource
@@ -138,17 +200,31 @@ def traffic_level(vehicle_count):
 def chart_layout(fig, height=220):
     fig.update_layout(
         height=height,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color="#c6d2df", size=10, family="Inter"),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        font=dict(color="#263322", size=10, family="Inter"),
         margin=dict(l=8, r=8, t=8, b=8),
-        legend=dict(bgcolor="rgba(0,0,0,0)", orientation="h", y=-0.22,
-                    font=dict(color="#c6d2df", size=9)),
-        xaxis=dict(gridcolor="#26374d", zerolinecolor="#26374d",
-                   tickfont=dict(size=9, color="#91a3b8")),
-        yaxis=dict(gridcolor="#26374d", zerolinecolor="#26374d",
-                   tickfont=dict(size=9, color="#91a3b8")),
+
+        legend=dict(
+            bgcolor="rgba(0,0,0,0)",
+            orientation="h",
+            y=-0.22,
+            font=dict(color="#606F49", size=9)
+        ),
+
+        xaxis=dict(
+            gridcolor="#E1E5DC",
+            zerolinecolor="#E1E5DC",
+            tickfont=dict(size=9, color="#687466")
+        ),
+
+        yaxis=dict(
+            gridcolor="#E1E5DC",
+            zerolinecolor="#E1E5DC",
+            tickfont=dict(size=9, color="#687466")
+        ),
     )
+
     return fig
 
 
