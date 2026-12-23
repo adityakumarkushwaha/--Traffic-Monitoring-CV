@@ -8,9 +8,13 @@ import subprocess
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+try:
+    import cv2
+    st.success(f"OpenCV Loaded: {cv2.__version__}")
 
-import cv2
-import pandas as pd
+except Exception as e:
+    st.error(f"OpenCV Error: {type(e).__name__}: {e}")
+    st.stop()import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
