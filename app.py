@@ -9,6 +9,12 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+try:
+    import cv2
+    print("OpenCV version:", cv2.__version__)
+except Exception as e:
+    st.error(f"OpenCV Import Error: {e}")
+    st.stop()
 import cv2
 import pandas as pd
 import plotly.express as px
