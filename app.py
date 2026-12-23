@@ -64,17 +64,53 @@ html, body, [class*="css"] {
     font-family: Inter, sans-serif;
 }
 
+/* Main dashboard text */
 .stApp {
-    background: #FFFFFF;
-    color: #263322;
+    color: #263322 !important;
 }
 
-[data-testid="stHeader"] {
-    background: #FFFFFF;
+/* Success and information messages */
+[data-testid="stAlert"] {
+    color: #ffffff !important;
 }
 
-.block-container {
-    background: #FFFFFF;
+[data-testid="stAlert"] p {
+    color: #ffffff !important;
+}
+
+/* Buttons */
+.stButton > button {
+    color: #ffffff !important;
+    background-color: #606F49 !important;
+    border: none !important;
+    font-weight: 600 !important;
+}
+
+.stButton > button:hover {
+    background-color: #4E5B3C !important;
+    color: #ffffff !important;
+}
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background-color: #606F49 !important;
+}
+
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #ffffff !important;
+}
+
+/* Metric cards */
+[data-testid="stMetricLabel"],
+[data-testid="stMetricValue"] {
+    color: #263322 !important;
+}
+
+/* Headings */
+h1, h2, h3, h4 {
+    color: #263322 !important;
 }
 
 /* ========== SIDEBAR VISIBILITY FIX ========== */
