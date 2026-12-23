@@ -86,31 +86,59 @@ html, body, [class*="css"] {
     font-weight: 600 !important;
 }
 
-.stButton > button:hover {
-    background-color: #4E5B3C !important;
-    color: #ffffff !important;
+/* Main Application Background */
+.stApp {
+    background-color: #FFFFFF !important;
+    color: #263322 !important;
+}
+
+/* Main Content */
+[data-testid="stAppViewContainer"] {
+    background-color: #FFFFFF !important;
+}
+
+/* Main Content Block */
+[data-testid="stMain"] {
+    background-color: #FFFFFF !important;
 }
 
 /* Sidebar */
-section[data-testid="stSidebar"] {
+[data-testid="stSidebar"] {
     background-color: #606F49 !important;
-}
-
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] label,
-section[data-testid="stSidebar"] span {
-    color: #ffffff !important;
-}
-
-/* Metric cards */
-[data-testid="stMetricLabel"],
-[data-testid="stMetricValue"] {
-    color: #263322 !important;
 }
 
 /* Headings */
 h1, h2, h3, h4 {
     color: #263322 !important;
+}
+
+/* Paragraphs */
+.stMarkdown p {
+    color: #394532 !important;
+}
+
+/* Buttons */
+.stButton button {
+    background-color: #606F49 !important;
+    color: #FFFFFF !important;
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+/* Metric Cards */
+[data-testid="stMetric"] {
+    background-color: #F8F9F6 !important;
+    color: #263322 !important;
+}
+
+/* Metric Labels */
+[data-testid="stMetricLabel"] {
+    color: #394532 !important;
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] {
+    background-color: #FFFFFF !important;
 }
 
 /* ========== SIDEBAR VISIBILITY FIX ========== */
