@@ -1,23 +1,24 @@
-import sys
-
-print("Python version:", sys.version)
-
 import os
 import shutil
 import subprocess
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+
+import streamlit as st
+
+# OpenCV diagnostic
 try:
     import cv2
     st.success(f"OpenCV Loaded: {cv2.__version__}")
-
 except Exception as e:
     st.error(f"OpenCV Error: {type(e).__name__}: {e}")
-    st.stop()import pandas as pd
+    st.stop()
+
+import numpy as np
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
 from ultralytics import YOLO
 
 # ============================================================
