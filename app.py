@@ -1,3 +1,7 @@
+import sys
+
+print("Python version:", sys.version)
+
 import os
 import shutil
 import subprocess
