@@ -1,7 +1,6 @@
 streamlit
 ultralytics
-opencv-python-headless
-numpy
+opencv-python-headless==4.11.0.86numpy
 pandas
 plotly
 lap==0.5.13
