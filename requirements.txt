@@ -1,8 +1,9 @@
-streamlit==1.69.0
-ultralytics==8.4.260
+streamlit
+ultralytics
 opencv-python-headless==4.11.0.86
 numpy==1.26.4
-pandas==2.3.3
+pandas
 plotly
+pyarrow==23.0.1
 lap==0.5.12
 imageio-ffmpeg
